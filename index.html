@@ -1,0 +1,1318 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>敬語トレーナー — Keigo Trainer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif:wght@400;600;700&family=Noto+Serif+JP:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#faf8f5;--bg-alt:#f3f0eb;--bg-card:#ffffff;
+  --border:#e8e2d9;--border-light:#f0ece6;
+  --text:#1a1612;--text-secondary:#6b6359;--text-muted:#9c9488;
+  --accent:#8b4513;--accent-light:#a0522d;--accent-bg:rgba(139,69,19,0.06);--accent-bg-hover:rgba(139,69,19,0.11);
+  --accent-deep:#5c2d0e;
+  --success:#2d6a4f;--success-bg:rgba(45,106,79,0.07);--success-border:rgba(45,106,79,0.18);
+  --error:#9b2c2c;--error-bg:rgba(155,44,44,0.06);--error-border:rgba(155,44,44,0.18);
+  --warn:#b7791f;
+  --radius:12px;--radius-lg:16px;--radius-xl:20px;
+  --shadow-sm:0 1px 2px rgba(26,22,18,0.04);
+  --shadow:0 2px 8px rgba(26,22,18,0.06),0 1px 2px rgba(26,22,18,0.04);
+  --shadow-md:0 8px 24px rgba(26,22,18,0.08),0 2px 6px rgba(26,22,18,0.04);
+  --shadow-lg:0 16px 48px rgba(26,22,18,0.1);
+  --transition:0.25s cubic-bezier(0.4,0,0.2,1);
+  --touch-target:44px;
+  --font-body:'DM Sans','Noto Sans','Noto Sans JP','Segoe UI',sans-serif;
+  --font-display:'Source Serif 4','Noto Serif','Noto Serif JP',serif;
+  --font-jp:'Noto Serif JP','Noto Sans JP','Hiragino Mincho ProN','Yu Mincho',serif;
+  --font-jp-ui:'Noto Sans JP','Noto Sans','Hiragino Sans','Yu Gothic',sans-serif;
+  --sonkeigo-color:#8b4513;--sonkeigo-bg:rgba(139,69,19,0.07);
+  --kenjougo-color:#2d6a4f;--kenjougo-bg:rgba(45,106,79,0.07);
+  --teineigo-color:#5b4fc7;--teineigo-bg:rgba(91,79,199,0.07);
+}
+html{font-size:16px;-webkit-text-size-adjust:100%;scroll-padding-top:5rem}
+body{font-family:var(--font-body);background:var(--bg);color:var(--text);line-height:1.65;min-height:100vh;min-height:100dvh;overflow-x:hidden;text-rendering:optimizeLegibility}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 20% 0%,rgba(139,69,19,0.03) 0%,transparent 60%),radial-gradient(ellipse at 80% 100%,rgba(45,106,79,0.02) 0%,transparent 60%);pointer-events:none;z-index:0}
+a{color:var(--accent);text-decoration:none}
+button{font:inherit;color:inherit}
+button,[role="button"]{touch-action:manipulation}
+button:focus-visible{outline:2px solid color-mix(in srgb,var(--accent) 70%,white);outline-offset:2px}
+ruby{ruby-align:center;ruby-position:over;white-space:nowrap}
+rt{font-size:0.58em;line-height:1;color:var(--text-muted);font-weight:500;font-family:var(--font-jp-ui)}
+th,td,p,h1,h2,h3,.subtitle,.card-body,.concept-box p,.formula,.context-text,.question-text,.option-text,.explanation,.score-msg,.stat-label,.cat-name,.review-q,.review-detail,.start-practice-btn,.next-btn,.restart-btn,.nav-btn,.lang-btn,.question-counter,.desktop-title{overflow-wrap:anywhere;word-break:normal}
+h1,h2,h3,.score-msg{text-wrap:balance}
+h1{font-family:var(--font-display);font-size:1.65rem;font-weight:700;letter-spacing:-0.015em;line-height:1.4;color:var(--text)}
+h2{font-family:var(--font-display);font-size:1.22rem;font-weight:600;letter-spacing:-0.012em;margin-bottom:6px;color:var(--text);line-height:1.4}
+h3{font-family:var(--font-display);font-size:1.05rem;font-weight:600;letter-spacing:-0.01em;margin-bottom:4px;line-height:1.45}
+.subtitle{font-size:0.9rem;color:var(--text-secondary);line-height:1.7}
+
+.header{position:sticky;top:0;z-index:100;background:rgba(250,248,245,0.82);backdrop-filter:blur(16px) saturate(1.2);-webkit-backdrop-filter:blur(16px) saturate(1.2);border-bottom:1px solid var(--border);padding:10px 24px;min-height:58px;display:flex;align-items:center;justify-content:space-between;gap:12px;transition:box-shadow 0.3s}
+.header.scrolled{box-shadow:0 2px 16px rgba(26,22,18,0.06)}
+.header-logo{display:flex;align-items:center;gap:11px;font-family:var(--font-display);font-size:1.08rem;font-weight:600;color:var(--text);letter-spacing:-0.01em;min-width:0;flex-shrink:0}
+.logo-icon{width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,var(--accent) 0%,var(--accent-deep) 100%);display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 2px 8px rgba(139,69,19,0.25)}
+.logo-icon svg{width:18px;height:18px}
+.desktop-title{min-width:0}
+.header-right{display:flex;align-items:center;justify-content:flex-end;gap:12px;min-width:0;flex-wrap:wrap;flex:1}
+
+.lang-toggle{display:flex;align-items:center;background:var(--bg-alt);border:1px solid var(--border);border-radius:10px;overflow:hidden;min-height:var(--touch-target);position:relative;flex-shrink:0}
+.lang-btn{padding:0 14px;min-width:var(--touch-target);min-height:var(--touch-target);display:flex;align-items:center;justify-content:center;font-size:0.78rem;font-weight:600;color:var(--text-muted);background:transparent;border:none;cursor:pointer;transition:var(--transition);letter-spacing:0.04em;position:relative;z-index:1}
+.lang-btn.active{color:#fff}
+.lang-slider{position:absolute;height:calc(100% - 4px);width:calc(50% - 2px);background:var(--accent);border-radius:8px;top:2px;left:2px;transition:transform 0.3s cubic-bezier(0.4,0,0.2,1);box-shadow:0 1px 4px rgba(139,69,19,0.3)}
+.lang-slider.uz{transform:translateX(100%)}
+
+.nav{display:flex;gap:2px;background:var(--bg-alt);border:1px solid var(--border);border-radius:10px;padding:3px;min-height:var(--touch-target);position:relative;max-width:100%;min-width:0}
+.nav-btn{padding:8px 18px;min-height:var(--touch-target);display:flex;align-items:center;justify-content:center;gap:7px;font-size:0.82rem;font-weight:500;color:var(--text-muted);background:transparent;border:none;border-radius:8px;cursor:pointer;transition:var(--transition);white-space:normal;position:relative;z-index:1;min-width:0;line-height:1.25;text-align:center}
+.nav-btn.active{color:var(--text);background:var(--bg-card);box-shadow:var(--shadow-sm)}
+.nav-btn:hover:not(.active){color:var(--text-secondary)}
+.nav-btn svg{width:15px;height:15px;flex-shrink:0;transition:var(--transition)}
+.nav-btn.active svg{color:var(--accent)}
+
+.screen{display:none;padding:28px 24px 100px;max-width:760px;margin:0 auto;position:relative;z-index:1;min-width:0}
+.screen.active{display:block;animation:screenIn 0.4s cubic-bezier(0.4,0,0.2,1) forwards}
+@keyframes screenIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+.section{margin-bottom:36px}
+.section-header{margin-bottom:18px}
+.section-header h2{display:flex;align-items:flex-start;gap:10px;min-width:0}
+.section-header h2 .section-icon{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.section-header h2 .section-icon svg{width:17px;height:17px}
+.section-icon.sonkeigo{background:var(--sonkeigo-bg);color:var(--sonkeigo-color)}
+.section-icon.kenjougo{background:var(--kenjougo-bg);color:var(--kenjougo-color)}
+.section-icon.teineigo{background:var(--teineigo-bg);color:var(--teineigo-color)}
+.section-icon.neutral{background:var(--accent-bg);color:var(--accent)}
+
+.card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px 24px;margin-bottom:12px;transition:var(--transition)}
+.card:hover{box-shadow:var(--shadow);border-color:rgba(139,69,19,0.15)}
+.card-body{font-size:0.88rem;color:var(--text-secondary);line-height:1.75;font-family:var(--font-body)}
+.card-body p+p{margin-top:8px}
+
+.badge{display:inline-flex;align-items:center;justify-content:center;min-height:1.65rem;font-size:0.68rem;font-weight:700;padding:3px 10px;border-radius:20px;letter-spacing:0.02em;text-transform:none;font-family:var(--font-jp-ui);line-height:1.25}
+.badge.sonkeigo{background:var(--sonkeigo-bg);color:var(--sonkeigo-color)}
+.badge.kenjougo{background:var(--kenjougo-bg);color:var(--kenjougo-color)}
+.badge.teineigo{background:var(--teineigo-bg);color:var(--teineigo-color)}
+.question-badge{margin-inline-start:auto}
+
+.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0;border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--bg-card)}
+table{width:100%;min-width:max(100%,36rem);border-collapse:collapse;font-size:0.84rem}
+th{background:var(--bg-alt);font-weight:600;text-align:left;padding:11px 16px;border-bottom:1px solid var(--border);white-space:normal;color:var(--text-secondary);font-size:0.76rem;text-transform:none;letter-spacing:0.02em;line-height:1.45;font-family:var(--font-body);vertical-align:top}
+td{padding:11px 16px;border-bottom:1px solid var(--border-light);vertical-align:top;line-height:1.65;font-family:var(--font-body)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(139,69,19,0.02)}
+td ruby{font-size:1em}
+
+.concept-box{background:linear-gradient(135deg,rgba(139,69,19,0.05) 0%,rgba(139,69,19,0.02) 100%);border:1px solid rgba(139,69,19,0.12);border-radius:var(--radius-xl);padding:24px 26px;margin:16px 0;position:relative;overflow:hidden}
+.concept-box::before{content:'';position:absolute;top:-20px;right:-20px;width:80px;height:80px;background:radial-gradient(circle,rgba(139,69,19,0.06) 0%,transparent 70%);border-radius:50%}
+.concept-box h3{color:var(--accent);margin-bottom:10px;font-family:var(--font-display)}
+.concept-box p{font-size:0.88rem;color:var(--text-secondary);line-height:1.8;font-family:var(--font-body)}
+
+.formula{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:16px 20px;margin:10px 0;font-size:0.92rem;font-weight:500;text-align:left;letter-spacing:0.01em;font-family:var(--font-body);transition:var(--transition);line-height:1.8}
+.formula:hover{box-shadow:var(--shadow-sm);border-color:rgba(139,69,19,0.15)}
+.formula span{color:var(--accent);font-weight:700}
+
+.progress-bar-wrap{background:var(--bg-alt);border-radius:20px;height:5px;margin-bottom:22px;overflow:hidden;border:1px solid var(--border)}
+.progress-bar-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-light));border-radius:20px;transition:width 0.5s cubic-bezier(0.4,0,0.2,1);position:relative}
+.question-counter{font-size:0.8rem;color:var(--text-muted);font-weight:500;margin-bottom:14px;display:flex;align-items:flex-start;gap:7px;flex-wrap:wrap}
+.question-counter svg{color:var(--accent);opacity:0.6}
+.question-counter .counter-copy{min-width:0}
+
+.context-box{background:var(--bg-card);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:2px var(--radius) var(--radius) 2px;padding:16px 20px;margin-bottom:22px;display:flex;gap:14px;align-items:flex-start;box-shadow:var(--shadow-sm);min-width:0}
+.context-icon{width:34px;height:34px;border-radius:9px;background:var(--accent-bg);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--accent)}
+.context-icon svg{width:16px;height:16px}
+.context-label{font-size:0.72rem;font-weight:700;text-transform:none;letter-spacing:0.04em;color:var(--accent);margin-bottom:4px}
+.context-text{font-size:0.88rem;color:var(--text);line-height:1.75;font-family:var(--font-body)}
+.question-text{font-size:1.12rem;font-weight:500;line-height:1.9;margin-bottom:22px;font-family:var(--font-body);padding:0 2px}
+.question-text ruby{font-size:1em}
+
+.options{display:flex;flex-direction:column;gap:8px;margin-bottom:22px}
+.option-btn{display:flex;align-items:flex-start;gap:14px;width:100%;text-align:left;padding:15px 20px;background:var(--bg-card);border:1.5px solid var(--border);border-radius:var(--radius);cursor:pointer;font-size:0.92rem;font-family:var(--font-body);line-height:1.65;transition:all 0.2s cubic-bezier(0.4,0,0.2,1);position:relative;overflow:hidden;min-height:var(--touch-target);min-width:0}
+.option-btn::before{content:'';position:absolute;inset:0;background:transparent;transition:background 0.2s}
+.option-btn:hover:not(.disabled){border-color:var(--accent);background:var(--accent-bg);transform:translateX(4px)}
+.option-btn:hover:not(.disabled) .letter{background:var(--accent);color:#fff;border-color:var(--accent);transform:scale(1.05)}
+.option-btn .letter{width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:8px;background:var(--bg-alt);border:1.5px solid var(--border);font-size:0.76rem;font-weight:700;color:var(--text-muted);flex-shrink:0;transition:all 0.2s cubic-bezier(0.4,0,0.2,1);font-family:var(--font-body)}
+.option-btn .option-text{flex:1 1 auto;min-width:0}
+.option-btn .option-icon{width:20px;height:20px;flex-shrink:0;opacity:0;transition:var(--transition)}
+
+.option-btn.correct{border-color:var(--success);background:var(--success-bg);transform:translateX(4px)}
+.option-btn.correct .letter{background:var(--success);color:#fff;border-color:var(--success)}
+.option-btn.correct .option-icon{opacity:1;color:var(--success)}
+.option-btn.wrong{border-color:var(--error);background:var(--error-bg)}
+.option-btn.wrong .letter{background:var(--error);color:#fff;border-color:var(--error)}
+.option-btn.wrong .option-icon{opacity:1;color:var(--error)}
+.option-btn.disabled{cursor:default;opacity:0.55}
+.option-btn.disabled.correct{opacity:1}
+.option-btn.disabled.wrong{opacity:0.85}
+
+@keyframes correctPulse{0%{box-shadow:0 0 0 0 rgba(45,106,79,0.3)}70%{box-shadow:0 0 0 8px rgba(45,106,79,0)}100%{box-shadow:0 0 0 0 rgba(45,106,79,0)}}
+.option-btn.correct{animation:correctPulse 0.6s ease-out}
+@keyframes wrongShake{0%,100%{transform:translateX(0)}15%,45%,75%{transform:translateX(-4px)}30%,60%{transform:translateX(4px)}}
+.option-btn.wrong.just-selected{animation:wrongShake 0.4s ease-out}
+
+.explanation{margin-top:16px;padding:18px 20px;border-radius:var(--radius);font-size:0.86rem;line-height:1.8;display:none;position:relative;overflow:hidden;font-family:var(--font-body)}
+.explanation.show{display:block;animation:expIn 0.35s ease forwards}
+@keyframes expIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.explanation.correct-exp{background:var(--success-bg);border:1px solid var(--success-border);color:var(--success)}
+.explanation.wrong-exp{background:var(--error-bg);border:1px solid var(--error-border);color:var(--error)}
+.explanation-title{font-weight:700;margin-bottom:6px;display:flex;align-items:center;gap:8px;font-size:0.9rem}
+
+.next-btn{display:none;margin-top:22px;width:100%;padding:15px;background:linear-gradient(135deg,var(--accent),var(--accent-deep));color:#fff;border:none;border-radius:var(--radius);font-size:0.92rem;font-weight:600;cursor:pointer;transition:all 0.25s cubic-bezier(0.4,0,0.2,1);letter-spacing:-0.01em;font-family:var(--font-body);box-shadow:0 2px 8px rgba(139,69,19,0.2);min-height:var(--touch-target)}
+.next-btn:hover{transform:translateY(-1px);box-shadow:0 4px 16px rgba(139,69,19,0.25)}
+.next-btn:active{transform:translateY(0)}
+.next-btn.show{display:flex;align-items:center;justify-content:center;gap:8px;animation:expIn 0.3s ease forwards;flex-wrap:wrap;text-align:center}
+.next-btn svg{width:16px;height:16px}
+.kbd-hint{font-size:0.68rem;opacity:0.7;background:rgba(255,255,255,0.15);padding:2px 6px;border-radius:4px;margin-left:4px;font-family:var(--font-body)}
+
+.score-circle-wrap{display:flex;flex-direction:column;align-items:center;margin:28px 0 36px}
+.score-circle{position:relative;width:min(170px,100%);aspect-ratio:1}
+.score-circle svg{transform:rotate(-90deg);width:100%;height:100%}
+.score-circle-bg{fill:none;stroke:var(--border);stroke-width:7}
+.score-circle-fill{fill:none;stroke-width:7;stroke-linecap:round;transition:stroke-dashoffset 1.2s cubic-bezier(0.4,0,0.2,1) 0.3s}
+.score-label{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.score-pct{font-family:var(--font-display);font-size:2.5rem;font-weight:700;letter-spacing:-0.03em;color:var(--text)}
+.score-sub{font-size:0.84rem;color:var(--text-muted);font-weight:500}
+.score-msg{font-size:0.88rem;font-weight:600;margin-top:12px;text-align:center;max-width:30rem;line-height:1.6}
+
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:10px;margin-bottom:32px}
+.stat-card{text-align:center;padding:18px 10px;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);transition:var(--transition)}
+.stat-card:hover{box-shadow:var(--shadow)}
+.stat-icon{width:32px;height:32px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;margin-bottom:8px}
+.stat-icon svg{width:16px;height:16px}
+.stat-val{font-family:var(--font-display);font-size:1.5rem;font-weight:700;color:var(--text)}
+.stat-label{font-size:0.73rem;color:var(--text-muted);font-weight:500;margin-top:3px;letter-spacing:0.02em;line-height:1.45}
+
+.cat-breakdown{margin-bottom:28px}
+.cat-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(7rem,1.3fr) auto;align-items:center;gap:10px 12px;padding:14px 0;border-bottom:1px solid var(--border-light)}
+.cat-row:last-child{border-bottom:none}
+.cat-name{font-size:0.88rem;font-weight:500;display:flex;align-items:flex-start;gap:8px;min-width:0}
+.cat-name .cat-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.cat-bar-wrap{margin:0;height:7px;background:var(--bg-alt);border-radius:20px;overflow:hidden;border:1px solid var(--border);min-width:0}
+.cat-bar{height:100%;border-radius:20px;transition:width 0.8s cubic-bezier(0.4,0,0.2,1)}
+.cat-pct{font-size:0.82rem;font-weight:700;min-width:auto;text-align:right;font-family:var(--font-display)}
+
+.restart-btn{width:100%;padding:15px;background:var(--text);color:var(--bg);border:none;border-radius:var(--radius);font-size:0.92rem;font-weight:600;cursor:pointer;transition:var(--transition);font-family:var(--font-body);display:flex;align-items:center;justify-content:center;gap:8px;min-height:var(--touch-target);flex-wrap:wrap;text-align:center}
+.restart-btn:hover{opacity:0.88;box-shadow:var(--shadow-md);transform:translateY(-1px)}
+.restart-btn svg{width:16px;height:16px}
+
+.review-item{border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px 20px;margin-bottom:10px;transition:var(--transition);background:var(--bg-card)}
+.review-item:hover{box-shadow:var(--shadow-sm)}
+.review-item.review-wrong{border-left:3px solid var(--error)}
+.review-q{font-size:0.9rem;font-weight:500;margin-bottom:8px;font-family:var(--font-body);line-height:1.8}
+.review-detail{font-size:0.82rem;color:var(--text-secondary);line-height:1.7;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:6px 8px}
+.review-detail svg{flex-shrink:0;width:13px;height:13px;position:relative;top:3px}
+.review-detail-text{min-width:0}
+.review-note{display:block;margin-top:8px;color:var(--text-secondary);line-height:1.75}
+
+.start-practice-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:15px 36px;background:linear-gradient(135deg,var(--accent),var(--accent-deep));color:#fff;border:none;border-radius:var(--radius);font-size:0.95rem;font-weight:600;cursor:pointer;transition:all 0.25s cubic-bezier(0.4,0,0.2,1);font-family:var(--font-body);box-shadow:0 2px 12px rgba(139,69,19,0.2);letter-spacing:-0.01em;max-width:100%;min-height:var(--touch-target);text-align:center;flex-wrap:wrap}
+.start-practice-btn:hover{transform:translateY(-2px);box-shadow:0 6px 24px rgba(139,69,19,0.25)}
+.start-practice-btn svg{width:18px;height:18px;flex-shrink:0}
+
+.kbd{display:inline-block;font-size:0.65rem;font-weight:600;color:var(--text-muted);background:var(--bg-alt);border:1px solid var(--border);border-radius:4px;padding:1px 5px;font-family:var(--font-body);line-height:1.4;vertical-align:middle;margin-left:4px}
+
+.confetti-container{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:200;overflow:hidden}
+.confetti{position:absolute;width:8px;height:8px;border-radius:2px;top:-10px;animation:confettiFall 3s ease-in forwards}
+@keyframes confettiFall{0%{transform:translateY(0) rotate(0deg) scale(1);opacity:1}80%{opacity:1}100%{transform:translateY(100vh) rotate(720deg) scale(0.5);opacity:0}}
+
+@media(max-width:768px){
+.header{padding:12px 16px;align-items:flex-start}
+.header-right{flex:1 1 100%;flex-direction:column;align-items:stretch;gap:10px}
+.lang-toggle{align-self:flex-end}
+.nav{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.nav-btn{padding:8px 6px;flex-direction:column;gap:4px;font-size:0.76rem}
+.nav-btn .nav-label{display:block;font-size:0.72rem;line-height:1.2}
+.screen{padding:24px 16px 96px}
+.stat-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,8.5rem),1fr))}
+}
+
+@media(max-width:640px){
+.header{padding:12px 16px}
+.header-logo .desktop-title{display:none}
+.screen{padding:18px 16px 100px}
+h1{font-size:1.35rem}
+h2{font-size:1.12rem}
+.stat-grid{gap:8px}
+.stat-card{padding:14px 8px}
+.stat-val{font-size:1.2rem}
+.card{padding:16px 18px}
+.concept-box{padding:18px 20px}
+.kbd-hint,.kbd{display:none}
+.option-btn{padding:13px 16px}
+.question-badge{margin-inline-start:0}
+.cat-name{font-size:0.82rem}
+.formula{padding:14px 16px}
+}
+@media(max-width:480px){
+.context-box{padding:14px 16px;gap:12px}
+.cat-row{grid-template-columns:minmax(0,1fr) auto}
+.cat-bar-wrap{grid-column:1 / -1}
+.score-circle{width:min(160px,100%)}
+}
+@media(max-width:380px){
+.lang-btn{padding:0 11px;font-size:0.73rem}
+.nav{padding:2px}
+.nav-btn{padding:8px 4px;font-size:0.72rem}
+.nav-btn .nav-label{font-size:0.68rem}
+.score-circle{width:min(148px,100%)}
+}
+@media(pointer:coarse){
+.option-btn:hover:not(.disabled),.next-btn:hover,.start-practice-btn:hover,.restart-btn:hover{transform:none}
+}
+
+.stagger > *{opacity:0;animation:staggerIn 0.4s cubic-bezier(0.4,0,0.2,1) forwards}
+@keyframes staggerIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.stagger > *:nth-child(1){animation-delay:0.03s}
+.stagger > *:nth-child(2){animation-delay:0.07s}
+.stagger > *:nth-child(3){animation-delay:0.11s}
+.stagger > *:nth-child(4){animation-delay:0.15s}
+.stagger > *:nth-child(5){animation-delay:0.19s}
+.stagger > *:nth-child(6){animation-delay:0.23s}
+.stagger > *:nth-child(7){animation-delay:0.27s}
+.stagger > *:nth-child(8){animation-delay:0.31s}
+.stagger > *:nth-child(9){animation-delay:0.35s}
+
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--text-muted)}
+</style>
+</head>
+<body>
+
+<header class="header" id="mainHeader">
+  <div class="header-logo">
+    <div class="logo-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+    </div>
+    <span class="desktop-title" data-i18n="appTitle">敬語トレーナー</span>
+  </div>
+  <div class="header-right">
+    <div class="lang-toggle">
+      <div class="lang-slider" id="langSlider"></div>
+      <button class="lang-btn active" data-lang="ru" onclick="setLang('ru')">RU</button>
+      <button class="lang-btn" data-lang="uz" onclick="setLang('uz')">UZ</button>
+    </div>
+    <nav class="nav">
+      <button class="nav-btn active" data-screen="theory" onclick="showScreen('theory')">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        <span class="nav-label" data-i18n="navTheory">Теория</span>
+      </button>
+      <button class="nav-btn" data-screen="practice" onclick="showScreen('practice')">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/><path d="m9 12 2 2 4-4"/></svg>
+        <span class="nav-label" data-i18n="navPractice">Практика</span>
+      </button>
+      <button class="nav-btn" data-screen="analytics" onclick="showScreen('analytics')">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m18.7 8-5.1 5.2-2.8-2.7L7 14.3"/></svg>
+        <span class="nav-label" data-i18n="navAnalytics">Аналитика</span>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<div class="screen active" id="screen-theory">
+<div class="stagger">
+
+  <div class="section-header" style="margin-bottom:26px">
+    <h1 data-i18n="theoryTitle">Вежливый Язык: <ruby>敬語<rt>けいご</rt></ruby></h1>
+    <p class="subtitle" style="margin-top:6px" data-i18n="theorySubtitle">Три стиля вежливой речи и концепция Ути/Сото для уровня JLPT N4</p>
+  </div>
+
+  <div class="section">
+    <div class="concept-box">
+      <h3 data-i18n="uchiSotoTitle"><ruby>内<rt>うち</rt></ruby> / <ruby>外<rt>そと</rt></ruby> — Свои И Чужие</h3>
+      <p data-i18n="uchiSotoText">Фундамент кэйго — деление мира на «своих» (<ruby>内<rt>うち</rt></ruby>) и «чужих» (<ruby>外<rt>そと</rt></ruby>). Говоря с человеком из «внешней» группы (клиент, партнёр, начальник другой компании), вы возвышаете его действия (尊敬語) и принижаете свои и действия своей группы (謙譲語). Даже говоря о действиях СВОЕГО директора клиенту, вы используете скромную форму — потому что директор в данном контексте относится к вашей группе «Ути».</p>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <h2>
+        <span class="section-icon teineigo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg></span>
+        <ruby>丁寧語<rt>ていねいご</rt></ruby> — <span data-i18n="teineigoLabel">Стандартная Вежливость</span>
+      </h2>
+      <p class="subtitle" data-i18n="teineigoDesc">Базовый уровень вежливости. Формы ます/です, которые вы уже знаете. Используются в повседневном общении с малознакомыми людьми.</p>
+    </div>
+    <div class="card">
+      <div class="card-body">
+        <p data-i18n="teineigoEx"><ruby>行<rt>い</rt></ruby>きます | <ruby>食<rt>た</rt></ruby>べます | いいです | ございます (高い丁寧語)</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <h2>
+        <span class="section-icon sonkeigo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+        <ruby>尊敬語<rt>そんけいご</rt></ruby> — <span data-i18n="sonkeigoLabel">Уважительная Речь</span>
+      </h2>
+      <p class="subtitle" data-i18n="sonkeigoDesc">Возвышает действия собеседника или третьего лица. Используется, когда вы описываете действия начальника, клиента, преподавателя.</p>
+    </div>
+    <p class="subtitle" style="margin-bottom:10px;font-weight:600" data-i18n="specialVerbs">Особые Глаголы 尊敬語:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th data-i18n="thBase">Обычная вежливая</th>
+          <th>尊敬語</th>
+          <th data-i18n="thMeaning">Значение</th>
+        </tr></thead>
+        <tbody>
+          <tr><td><ruby>行<rt>い</rt></ruby>きます / <ruby>来<rt>き</rt></ruby>ます / います</td><td>いらっしゃいます</td><td data-i18n="goComeBe">идти / приходить / быть</td></tr>
+          <tr><td><ruby>食<rt>た</rt></ruby>べます / <ruby>飲<rt>の</rt></ruby>みます</td><td><ruby>召<rt>め</rt></ruby>し<ruby>上<rt>あ</rt></ruby>がります</td><td data-i18n="eatDrink">есть / пить</td></tr>
+          <tr><td><ruby>言<rt>い</rt></ruby>います</td><td>おっしゃいます</td><td data-i18n="say">говорить</td></tr>
+          <tr><td>します</td><td>なさいます</td><td data-i18n="do">делать</td></tr>
+          <tr><td><ruby>見<rt>み</rt></ruby>ます</td><td>ご<ruby>覧<rt>らん</rt></ruby>になります</td><td data-i18n="look">смотреть</td></tr>
+          <tr><td><ruby>知<rt>し</rt></ruby>っています</td><td>ご<ruby>存<rt>ぞん</rt></ruby>じです</td><td data-i18n="know">знать</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="formula" data-i18n="sonkeigoFormula1"><span>お</span> + <ruby>動詞<rt>どうし</rt></ruby>ます<ruby>形<rt>けい</rt></ruby>(без ます) + <span>になる</span> → お<ruby>読<rt>よ</rt></ruby>みになります</div>
+    <div class="formula" data-i18n="sonkeigoFormula2"><span>ご</span> + <ruby>漢語<rt>かんご</rt></ruby><ruby>名詞<rt>めいし</rt></ruby> + <span>になる</span> → ご<ruby>確認<rt>かくにん</rt></ruby>になります</div>
+    <div class="formula" data-i18n="sonkeigoFormula3"><ruby>受身形<rt>うけみけい</rt></ruby> (パッシブ) → <ruby>読<rt>よ</rt></ruby>まれます、<ruby>来<rt>こ</rt></ruby>られます</div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <h2>
+        <span class="section-icon kenjougo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+        <ruby>謙譲語<rt>けんじょうご</rt></ruby> — <span data-i18n="kenjougoLabel">Скромная Речь</span>
+      </h2>
+      <p class="subtitle" data-i18n="kenjougoDesc">Принижает ваши собственные действия (или действия вашей группы «Ути») перед собеседником. Используется, когда вы описываете свои действия начальнику, клиенту.</p>
+    </div>
+    <p class="subtitle" style="margin-bottom:10px;font-weight:600" data-i18n="specialVerbsK">Особые Глаголы 謙譲語:</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th data-i18n="thBase">Обычная вежливая</th>
+          <th>謙譲語</th>
+          <th data-i18n="thMeaning">Значение</th>
+        </tr></thead>
+        <tbody>
+          <tr><td><ruby>行<rt>い</rt></ruby>きます / <ruby>来<rt>き</rt></ruby>ます</td><td><ruby>参<rt>まい</rt></ruby>ります</td><td data-i18n="goComeSelf">идти / приходить (о себе)</td></tr>
+          <tr><td>もらいます / <ruby>食<rt>た</rt></ruby>べます / <ruby>飲<rt>の</rt></ruby>みます</td><td>いただきます</td><td data-i18n="receiveEat">получать / есть / пить (о себе)</td></tr>
+          <tr><td><ruby>言<rt>い</rt></ruby>います</td><td><ruby>申<rt>もう</rt></ruby>します</td><td data-i18n="saySelf">говорить (о себе)</td></tr>
+          <tr><td>します</td><td><ruby>致<rt>いた</rt></ruby>します</td><td data-i18n="doSelf">делать (о себе)</td></tr>
+          <tr><td><ruby>見<rt>み</rt></ruby>ます</td><td><ruby>拝見<rt>はいけん</rt></ruby>します</td><td data-i18n="lookSelf">смотреть (о себе)</td></tr>
+          <tr><td><ruby>聞<rt>き</rt></ruby>きます / <ruby>訪問<rt>ほうもん</rt></ruby>します</td><td><ruby>伺<rt>うかが</rt></ruby>います</td><td data-i18n="askVisit">спрашивать / навещать (о себе)</td></tr>
+          <tr><td>います</td><td>おります</td><td data-i18n="beSelf">быть (о себе)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="formula" data-i18n="kenjougoFormula1"><span>お</span> + <ruby>動詞<rt>どうし</rt></ruby>ます<ruby>形<rt>けい</rt></ruby>(без ます) + <span>する / いたす</span> → お<ruby>持<rt>も</rt></ruby>ちします</div>
+    <div class="formula" data-i18n="kenjougoFormula2"><span>ご</span> + <ruby>漢語<rt>かんご</rt></ruby><ruby>名詞<rt>めいし</rt></ruby> + <span>する / いたす</span> → ご<ruby>連絡<rt>れんらく</rt></ruby>いたします</div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <h2>
+        <span class="section-icon neutral"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/></svg></span>
+        <span data-i18n="summaryTitle">Сводная Таблица Трансформации</span>
+      </h2>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th data-i18n="thDict">Обычная вежливая</th>
+          <th>尊敬語</th>
+          <th>謙譲語</th>
+          <th>丁寧語</th>
+        </tr></thead>
+        <tbody>
+          <tr><td><ruby>行<rt>い</rt></ruby>きます</td><td>いらっしゃいます</td><td><ruby>参<rt>まい</rt></ruby>ります</td><td><ruby>行<rt>い</rt></ruby>きます</td></tr>
+          <tr><td><ruby>来<rt>き</rt></ruby>ます</td><td>いらっしゃいます</td><td><ruby>参<rt>まい</rt></ruby>ります</td><td><ruby>来<rt>き</rt></ruby>ます</td></tr>
+          <tr><td>います</td><td>いらっしゃいます</td><td>おります</td><td>います</td></tr>
+          <tr><td><ruby>食<rt>た</rt></ruby>べます</td><td><ruby>召<rt>め</rt></ruby>し<ruby>上<rt>あ</rt></ruby>がります</td><td>いただきます</td><td><ruby>食<rt>た</rt></ruby>べます</td></tr>
+          <tr><td><ruby>言<rt>い</rt></ruby>います</td><td>おっしゃいます</td><td><ruby>申<rt>もう</rt></ruby>します</td><td><ruby>言<rt>い</rt></ruby>います</td></tr>
+          <tr><td>します</td><td>なさいます</td><td><ruby>致<rt>いた</rt></ruby>します</td><td>します</td></tr>
+          <tr><td><ruby>見<rt>み</rt></ruby>ます</td><td>ご<ruby>覧<rt>らん</rt></ruby>になります</td><td><ruby>拝見<rt>はいけん</rt></ruby>します</td><td><ruby>見<rt>み</rt></ruby>ます</td></tr>
+          <tr><td><ruby>聞<rt>き</rt></ruby>きます</td><td>—</td><td><ruby>伺<rt>うかが</rt></ruby>います</td><td><ruby>聞<rt>き</rt></ruby>きます</td></tr>
+          <tr><td><ruby>読<rt>よ</rt></ruby>みます</td><td>お<ruby>読<rt>よ</rt></ruby>みになります</td><td>—</td><td><ruby>読<rt>よ</rt></ruby>みます</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div style="text-align:center;margin-top:28px">
+    <button class="start-practice-btn" onclick="showScreen('practice')" data-i18n="startPractice">
+      <span>Перейти к практике</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+    </button>
+  </div>
+
+</div>
+</div>
+
+<div class="screen" id="screen-practice">
+<div class="stagger">
+  <div class="section-header" style="margin-bottom:22px">
+    <h1 data-i18n="practiceTitle"><ruby>練習<rt>れんしゅう</rt></ruby> — Практика</h1>
+    <p class="subtitle" data-i18n="practiceSubtitle">Выберите правильную форму кэйго, опираясь на контекст ситуации</p>
+  </div>
+  <div class="question-counter" id="questionCounter"></div>
+  <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progressBar"></div></div>
+  <div id="questionArea"></div>
+</div>
+</div>
+
+<div class="screen" id="screen-analytics">
+<div class="stagger">
+  <div class="section-header" style="margin-bottom:8px;text-align:center">
+    <h1 data-i18n="analyticsTitle"><ruby>結果<rt>けっか</rt></ruby> — Результаты</h1>
+  </div>
+  <div id="analyticsContent"></div>
+</div>
+</div>
+
+<script>
+const state = {
+  lang: 'ru',
+  currentScreen: 'theory',
+  currentQ: 0,
+  answers: [],
+  questions: [],
+  finished: false
+};
+
+const optionKeys = ['A', 'B', 'C', 'D'];
+const choiceKeyMap = { a: 0, b: 1, c: 2, d: 3, '1': 0, '2': 1, '3': 2, '4': 3 };
+const keigoTypes = ['sonkeigo', 'kenjougo', 'teineigo'];
+const keigoMeta = {
+  sonkeigo: {
+    badge: '尊敬語',
+    analyticsLabel: { ru: '尊敬語 / уважительная', uz: '尊敬語 / hurmatli' },
+    color: 'var(--sonkeigo-color)'
+  },
+  kenjougo: {
+    badge: '謙譲語',
+    analyticsLabel: { ru: '謙譲語 / скромная', uz: '謙譲語 / kamtarona' },
+    color: 'var(--kenjougo-color)'
+  },
+  teineigo: {
+    badge: '丁寧語',
+    analyticsLabel: { ru: '丁寧語 / стандартная', uz: '丁寧語 / standart' },
+    color: 'var(--teineigo-color)'
+  }
+};
+
+const i18n = {
+  appTitle: { ru: '敬語トレーナー', uz: '敬語トレーナー' },
+  navTheory: { ru: 'Теория', uz: 'Nazariya' },
+  navPractice: { ru: 'Практика', uz: 'Mashq' },
+  navAnalytics: { ru: 'Аналитика', uz: 'Tahlil' },
+  theoryTitle: {
+    ru: 'Вежливый Язык: <ruby>敬語<rt>けいご</rt></ruby>',
+    uz: 'Hurmat Tili: <ruby>敬語<rt>けいご</rt></ruby>'
+  },
+  theorySubtitle: {
+    ru: 'Три стиля вежливой речи и концепция Ути/Сото для уровня JLPT N4',
+    uz: 'Uchta hurmat uslubi va Uchi/Soto tushunchasi — JLPT N4 darajasi'
+  },
+  uchiSotoTitle: {
+    ru: '<ruby>内<rt>うち</rt></ruby> / <ruby>外<rt>そと</rt></ruby> — Свои И Чужие',
+    uz: '<ruby>内<rt>うち</rt></ruby> / <ruby>外<rt>そと</rt></ruby> — O\'zlar Va Begonalar'
+  },
+  uchiSotoText: {
+    ru: 'Фундамент кэйго — деление мира на «своих» (<ruby>内<rt>うち</rt></ruby>) и «чужих» (<ruby>外<rt>そと</rt></ruby>). Говоря с человеком из «внешней» группы (клиент, партнёр, начальник другой компании), вы возвышаете его действия (尊敬語) и принижаете свои и действия своей группы (謙譲語). Даже говоря о действиях СВОЕГО директора клиенту, вы используете скромную форму — потому что директор в данном контексте относится к вашей группе «Ути».',
+    uz: 'Keygoning asosi — dunyoni «o\'zlar» (<ruby>内<rt>うち</rt></ruby>) va «begonalar» (<ruby>外<rt>そと</rt></ruby>) ga bo\'lishdir. «Tashqi» guruh vakili (mijoz, hamkor, boshqa kompaniya boshlig\'i) bilan gaplashganda uning harakatlarini yuksaklashtirasiz (尊敬語), o\'zingizning va o\'z guruhingiz harakatlarini pastga tushirasiz (謙譲語). Hatto O\'Z direktoringiz haqida mijozga gapirganda ham kamtarona shaklni ishlatasiz — chunki direktor shu kontekstda sizning «Uchi» guruhingizga tegishli.'
+  },
+  teineigoLabel: { ru: 'Стандартная Вежливость', uz: 'Standart Hurmat' },
+  teineigoDesc: {
+    ru: 'Базовый уровень вежливости. Формы ます/です, которые вы уже знаете. Используются в повседневном общении с малознакомыми людьми.',
+    uz: 'Hurmatning asosiy darajasi. Siz allaqachon bilgan ます/です shakllari. Kam tanish odamlar bilan kundalik muloqotda ishlatiladi.'
+  },
+  teineigoEx: {
+    ru: '<ruby>行<rt>い</rt></ruby>きます | <ruby>食<rt>た</rt></ruby>べます | いいです | ございます (高い丁寧語)',
+    uz: '<ruby>行<rt>い</rt></ruby>きます | <ruby>食<rt>た</rt></ruby>べます | いいです | ございます (yuqori 丁寧語)'
+  },
+  sonkeigoLabel: { ru: 'Уважительная Речь', uz: 'Hurmatli Nutq' },
+  sonkeigoDesc: {
+    ru: 'Возвышает действия собеседника или третьего лица. Используется, когда вы описываете действия начальника, клиента, преподавателя.',
+    uz: 'Suhbatdosh yoki uchinchi shaxs harakatlarini yuksaklashtiradi. Rahbar, mijoz, o\'qituvchi harakatlarini tasvirlashda ishlatiladi.'
+  },
+  specialVerbs: { ru: 'Особые Глаголы 尊敬語:', uz: '尊敬語 Maxsus Fe\'llari:' },
+  thBase: { ru: 'Обычная вежливая', uz: 'Oddiy hurmatli' },
+  thMeaning: { ru: 'Значение', uz: 'Ma\'nosi' },
+  goComeBe: { ru: 'идти / приходить / быть', uz: 'bormoq / kelmoq / bo\'lmoq' },
+  eatDrink: { ru: 'есть / пить', uz: 'yemoq / ichmoq' },
+  say: { ru: 'говорить', uz: 'gapirmoq' },
+  do: { ru: 'делать', uz: 'qilmoq' },
+  look: { ru: 'смотреть', uz: 'qaramoq' },
+  know: { ru: 'знать', uz: 'bilmoq' },
+  sonkeigoFormula1: {
+    ru: '<span>お</span> + <ruby>動詞<rt>どうし</rt></ruby>ます<ruby>形<rt>けい</rt></ruby>(без ます) + <span>になる</span> → お<ruby>読<rt>よ</rt></ruby>みになります',
+    uz: '<span>お</span> + <ruby>動詞<rt>どうし</rt></ruby>ます<ruby>形<rt>けい</rt></ruby>(ます siz) + <span>になる</span> → お<ruby>読<rt>よ</rt></ruby>みになります'
+  },
+  sonkeigoFormula2: {
+    ru: '<span>ご</span> + <ruby>漢語<rt>かんご</rt></ruby><ruby>名詞<rt>めいし</rt></ruby> + <span>になる</span> → ご<ruby>確認<rt>かくにん</rt></ruby>になります',
+    uz: '<span>ご</span> + <ruby>漢語<rt>かんご</rt></ruby><ruby>名詞<rt>めいし</rt></ruby> + <span>になる</span> → ご<ruby>確認<rt>かくにん</rt></ruby>になります'
+  },
+  sonkeigoFormula3: {
+    ru: '<ruby>受身形<rt>うけみけい</rt></ruby> (Пассив) → <ruby>読<rt>よ</rt></ruby>まれます、<ruby>来<rt>こ</rt></ruby>られます',
+    uz: '<ruby>受身形<rt>うけみけい</rt></ruby> (Passiv) → <ruby>読<rt>よ</rt></ruby>まれます、<ruby>来<rt>こ</rt></ruby>られます'
+  },
+  kenjougoLabel: { ru: 'Скромная Речь', uz: 'Kamtarona Nutq' },
+  kenjougoDesc: {
+    ru: 'Принижает ваши собственные действия (или действия вашей группы «Ути») перед собеседником. Используется, когда вы описываете свои действия начальнику, клиенту.',
+    uz: 'Suhbatdosh oldida o\'z harakatlaringizni (yoki «Uchi» guruhingiz harakatlarini) pastga tushiradi. O\'z harakatlaringizni rahbar yoki mijozga tasvirlashda ishlatiladi.'
+  },
+  specialVerbsK: { ru: 'Особые Глаголы 謙譲語:', uz: '謙譲語 Maxsus Fe\'llari:' },
+  goComeSelf: { ru: 'идти / приходить (о себе)', uz: 'bormoq / kelmoq (o\'zi haqida)' },
+  receiveEat: { ru: 'получать / есть / пить (о себе)', uz: 'olmoq / yemoq / ichmoq (o\'zi haqida)' },
+  saySelf: { ru: 'говорить (о себе)', uz: 'gapirmoq (o\'zi haqida)' },
+  doSelf: { ru: 'делать (о себе)', uz: 'qilmoq (o\'zi haqida)' },
+  lookSelf: { ru: 'смотреть (о себе)', uz: 'qaramoq (o\'zi haqida)' },
+  askVisit: { ru: 'спрашивать / навещать (о себе)', uz: 'so\'ramoq / tashrif buyurmoq (o\'zi haqida)' },
+  beSelf: { ru: 'быть (о себе)', uz: 'bo\'lmoq (o\'zi haqida)' },
+  kenjougoFormula1: {
+    ru: '<span>お</span> + <ruby>動詞<rt>どうし</rt></ruby>ます<ruby>形<rt>けい</rt></ruby>(без ます) + <span>する / いたす</span> → お<ruby>持<rt>も</rt></ruby>ちします',
+    uz: '<span>お</span> + <ruby>動詞<rt>どうし</rt></ruby>ます<ruby>形<rt>けい</rt></ruby>(ます siz) + <span>する / いたす</span> → お<ruby>持<rt>も</rt></ruby>ちします'
+  },
+  kenjougoFormula2: {
+    ru: '<span>ご</span> + <ruby>漢語<rt>かんご</rt></ruby><ruby>名詞<rt>めいし</rt></ruby> + <span>する / いたす</span> → ご<ruby>連絡<rt>れんらく</rt></ruby>いたします',
+    uz: '<span>ご</span> + <ruby>漢語<rt>かんご</rt></ruby><ruby>名詞<rt>めいし</rt></ruby> + <span>する / いたす</span> → ご<ruby>連絡<rt>れんらく</rt></ruby>いたします'
+  },
+  summaryTitle: { ru: 'Сводная Таблица Трансформации', uz: 'Transformatsiya Umumiy Jadvali' },
+  thDict: { ru: 'Обычная вежливая', uz: 'Oddiy hurmatli' },
+  startPractice: { ru: '<span>Перейти к практике</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>', uz: '<span>Mashqga o\'tish</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>' },
+  practiceTitle: {
+    ru: '<ruby>練習<rt>れんしゅう</rt></ruby> — Практика',
+    uz: '<ruby>練習<rt>れんしゅう</rt></ruby> — Mashq'
+  },
+  practiceSubtitle: {
+    ru: 'Выберите правильную форму кэйго, опираясь на контекст ситуации',
+    uz: 'Vaziyat kontekstiga asoslanib, to\'g\'ri keygo shaklini tanlang'
+  },
+  analyticsTitle: {
+    ru: '<ruby>結果<rt>けっか</rt></ruby> — Результаты',
+    uz: '<ruby>結果<rt>けっか</rt></ruby> — Natijalar'
+  },
+  qOf: { ru: 'из', uz: 'dan' },
+  question: { ru: 'Вопрос', uz: 'Savol' },
+  situation: { ru: 'Ситуация', uz: 'Vaziyat' },
+  nextQ: { ru: 'Следующий вопрос', uz: 'Keyingi savol' },
+  seeResults: { ru: 'Посмотреть результаты', uz: 'Natijalarni ko\'rish' },
+  correct: { ru: 'Правильно!', uz: 'To\'g\'ri!' },
+  wrong: { ru: 'Неправильно', uz: 'Noto\'g\'ri' },
+  totalQ: { ru: 'Вопросов', uz: 'Savollar' },
+  correctCount: { ru: 'Верно', uz: 'To\'g\'ri' },
+  wrongCount: { ru: 'Ошибки', uz: 'Xatolar' },
+  catBreakdown: { ru: 'Результаты По Категориям', uz: 'Kategoriyalar Bo\'yicha Natijalar' },
+  reviewTitle: { ru: 'Разбор Ошибок', uz: 'Xatolar Tahlili' },
+  yourAnswer: { ru: 'Ваш ответ', uz: 'Sizning javobingiz' },
+  correctAnswer: { ru: 'Правильный ответ', uz: 'To\'g\'ri javob' },
+  restart: { ru: 'Начать заново', uz: 'Qaytadan boshlash' },
+  noErrors: { ru: 'Отличная работа — ни одной ошибки!', uz: 'A\'lo ish — birorta xato yo\'q!' },
+  scoreExcellent: { ru: 'Превосходно! Вы мастер кэйго!', uz: 'A\'lo! Siz keygo ustasisiz!' },
+  scoreGood: { ru: 'Хороший результат! Ещё немного практики.', uz: 'Yaxshi natija! Yana biroz mashq qiling.' },
+  scoreOk: { ru: 'Неплохо, но стоит повторить теорию.', uz: 'Yomon emas, lekin nazariyani takrorlash kerak.' },
+  scoreLow: { ru: 'Нужно больше практики. Повторите теорию!', uz: 'Ko\'proq mashq kerak. Nazariyani takrorlang!' },
+  enterHint: { ru: 'Enter', uz: 'Enter' }
+};
+
+const questions = [
+  {
+    id:1, keigoType:'sonkeigo',
+    context_ru:'Вы — сотрудник офиса. Спрашиваете у директора (部長) о ЕГО планах на завтра.',
+    context_uz:'Siz — ofis xodimisiz. Direktor (部長) dan UNING ertangi rejalarini so\'rayapsiz.',
+    question_html:'<ruby>部長<rt>ぶちょう</rt></ruby>、<ruby>明日<rt>あした</rt></ruby>の<ruby>会議<rt>かいぎ</rt></ruby>に＿＿か。',
+    options:[
+      {text_html:'いらっしゃいます', isCorrect:true},
+      {text_html:'<ruby>参<rt>まい</rt></ruby>ります', isCorrect:false},
+      {text_html:'<ruby>行<rt>い</rt></ruby>きます', isCorrect:false},
+      {text_html:'おられます', isCorrect:false}
+    ],
+    explanation_ru:'Вы спрашиваете о действии директора (он — «внешний» по отношению к вам по рангу). Нужно использовать 尊敬語: いらっしゃる. Форма 参る — это 謙譲語 (о себе), а おられる — спорная форма, которую многие считают ошибочной.',
+    explanation_uz:'Siz direktor harakati haqida so\'rayapsiz (u sizdan yuqori martabali). 尊敬語 ishlatish kerak: いらっしゃる. 参る shakli — 謙譲語 (o\'zi haqida), おられる esa ko\'pchilik tomonidan noto\'g\'ri hisoblanadi.'
+  },
+  {
+    id:2, keigoType:'kenjougo',
+    context_ru:'Вы разговариваете с клиентом по телефону. Сообщаете, что ВЫ САМИ завтра приедете в его офис.',
+    context_uz:'Siz telefonda mijoz bilan gaplashyapsiz. Ertaga UNING ofisiga O\'ZINGIZ borishingizni aytmoqdasiz.',
+    question_html:'<ruby>明日<rt>あした</rt></ruby>、そちらに＿＿。',
+    options:[
+      {text_html:'いらっしゃいます', isCorrect:false},
+      {text_html:'<ruby>参<rt>まい</rt></ruby>ります', isCorrect:true},
+      {text_html:'<ruby>行<rt>い</rt></ruby>きます', isCorrect:false},
+      {text_html:'お<ruby>越<rt>こ</rt></ruby>しになります', isCorrect:false}
+    ],
+    explanation_ru:'Едете ВЫ, говорите клиенту (内→外). Нужна 謙譲語: 参る → 参ります. Форма いらっしゃる — 尊敬語 (для действий собеседника). お越しになる — тоже 尊敬語.',
+    explanation_uz:'Boradigan SIZ, mijozga gapiryapsiz (内→外). 謙譲語 kerak: 参る → 参ります. いらっしゃる — 尊敬語 (suhbatdosh harakatlari uchun). お越しになる — ham 尊敬語.'
+  },
+  {
+    id:3, keigoType:'sonkeigo',
+    context_ru:'Преподаватель (先生) сейчас ЕСТ обед в кабинете. Вы сообщаете об этом другому студенту.',
+    context_uz:'O\'qituvchi (先生) hozir kabinetda tushlik YEYAPTI. Siz buni boshqa talabaga aytmoqdasiz.',
+    question_html:'<ruby>先生<rt>せんせい</rt></ruby>は<ruby>今<rt>いま</rt></ruby>、お<ruby>昼<rt>ひる</rt></ruby>を＿＿。',
+    options:[
+      {text_html:'<ruby>召<rt>め</rt></ruby>し<ruby>上<rt>あ</rt></ruby>がっています', isCorrect:true},
+      {text_html:'いただいています', isCorrect:false},
+      {text_html:'<ruby>食<rt>た</rt></ruby>べています', isCorrect:false},
+      {text_html:'お<ruby>食<rt>た</rt></ruby>べしています', isCorrect:false}
+    ],
+    explanation_ru:'Ест — преподаватель (старший). Нужна 尊敬語: 召し上がる (特殊尊敬語 от 食べる). Форма いただく — 謙譲語 (о себе). お食べする — грамматически некорректная форма.',
+    explanation_uz:'Yeyotgan — o\'qituvchi (katta). 尊敬語 kerak: 召し上がる (食べるning maxsus 尊敬語 shakli). いただく — 謙譲語 (o\'zi haqida). お食べする — grammatik jihatdan noto\'g\'ri shakl.'
+  },
+  {
+    id:4, keigoType:'kenjougo',
+    context_ru:'Вы на собеседовании. Говорите интервьюеру: «Я прочитал информацию о вашей компании».',
+    context_uz:'Siz suhbatdasiz. Suhbatdoshga: «Men kompaniyangiz haqida ma\'lumotni o\'qidim» deyapsiz.',
+    question_html:'<ruby>御社<rt>おんしゃ</rt></ruby>の<ruby>情報<rt>じょうほう</rt></ruby>を＿＿しました。',
+    options:[
+      {text_html:'ご<ruby>覧<rt>らん</rt></ruby>になり', isCorrect:false},
+      {text_html:'<ruby>拝見<rt>はいけん</rt></ruby>', isCorrect:true},
+      {text_html:'お<ruby>読<rt>よ</rt></ruby>みになり', isCorrect:false},
+      {text_html:'<ruby>見<rt>み</rt></ruby>られ', isCorrect:false}
+    ],
+    explanation_ru:'Читали ВЫ, говорите интервьюеру. Нужна 謙譲語: 拝見する (特殊謙譲語 от 見る). Форма ご覧になる — 尊敬語. お読みになる — тоже 尊敬語. 見られる — пассив (менее вежливая).',
+    explanation_uz:'O\'qigan SIZ, suhbatdoshga gapiryapsiz. 謙譲語 kerak: 拝見する (見るning maxsus 謙譲語 shakli). ご覧になる — 尊敬語. お読みになる — ham 尊敬語. 見られる — passiv (kamroq hurmatli).'
+  },
+  {
+    id:5, keigoType:'teineigo',
+    context_ru:'Вы встречаете нового соседа. Представляетесь вежливо: «Я — Танака».',
+    context_uz:'Siz yangi qo\'shningiz bilan tanishyapsiz. O\'zingizni hurmat bilan tanishtirmoqdasiz: «Men — Tanaka».',
+    question_html:'<ruby>田中<rt>たなか</rt></ruby>と＿＿。よろしくお<ruby>願<rt>ねが</rt></ruby>いします。',
+    options:[
+      {text_html:'おっしゃいます', isCorrect:false},
+      {text_html:'<ruby>申<rt>もう</rt></ruby>します', isCorrect:true},
+      {text_html:'いいます', isCorrect:false},
+      {text_html:'<ruby>言<rt>い</rt></ruby>われます', isCorrect:false}
+    ],
+    explanation_ru:'Называете себя — ВЫ. При представлении используют 謙譲語/丁寧語: 申す → 申します (скромная форма 言う). Хотя 申す — формально 謙譲語, выражение «～と申します» стало стандартной вежливой формулой. おっしゃる — 尊敬語.',
+    explanation_uz:'O\'zingizni tanishtirmoqdasiz — SIZ. Tanishtirishda 謙譲語/丁寧語 ishlatiladi: 申す → 申します (言うning kamtarona shakli). 申す — rasman 謙譲語 bo\'lsa-da, «～と申します» standart hurmatli formulaga aylangan. おっしゃる — 尊敬語.'
+  },
+  {
+    id:6, keigoType:'sonkeigo',
+    context_ru:'Клиент пришёл в ваш офис. Вы спрашиваете, ЧТО ОН СКАЗАЛ (т.е. какой у него вопрос).',
+    context_uz:'Mijoz ofisingizga keldi. Siz U NIMA DEGANINI (ya\'ni qanday savoli borligini) so\'ramoqdasiz.',
+    question_html:'お<ruby>客様<rt>きゃくさま</rt></ruby>、<ruby>何<rt>なに</rt></ruby>と＿＿か。',
+    options:[
+      {text_html:'おっしゃいました', isCorrect:true},
+      {text_html:'<ruby>申<rt>もう</rt></ruby>しました', isCorrect:false},
+      {text_html:'<ruby>言<rt>い</rt></ruby>いました', isCorrect:false},
+      {text_html:'お<ruby>言<rt>い</rt></ruby>いになりました', isCorrect:false}
+    ],
+    explanation_ru:'Говорит клиент (внешний, старший по ситуации). Нужна 尊敬語: おっしゃる → おっしゃいました. Форма 申す — 謙譲語 (о себе). お言いになる — некорректная конструкция (言う не используется в форме お...になる).',
+    explanation_uz:'Gapirayotgan — mijoz (tashqi, vaziyat bo\'yicha yuqori). 尊敬語 kerak: おっしゃる → おっしゃいました. 申す — 謙譲語 (o\'zi haqida). お言いになる — noto\'g\'ri konstruktsiya (言う お...になる shaklida ishlatilmaydi).'
+  },
+  {
+    id:7, keigoType:'teineigo',
+    context_ru:'Вы — продавец в магазине. Вежливо сообщаете клиенту: «Это стоит 500 иен».',
+    context_uz:'Siz — do\'konda sotuvchi. Mijozga hurmat bilan: «Bu 500 iyena turadi» deyapsiz.',
+    question_html:'こちらは<ruby>五百<rt>ごひゃく</rt></ruby><ruby>円<rt>えん</rt></ruby>で＿＿。',
+    options:[
+      {text_html:'あります', isCorrect:false},
+      {text_html:'ございます', isCorrect:true},
+      {text_html:'いらっしゃいます', isCorrect:false},
+      {text_html:'おります', isCorrect:false}
+    ],
+    explanation_ru:'Речь о стоимости товара. В вежливом обслуживании используется высокая 丁寧語: ございます (вежливая форма ある). Форма あります — базовая вежливость, но для обслуживания лучше ございます. いらっしゃる — только для людей.',
+    explanation_uz:'Gap tovar narxi haqida. Hurmatli xizmat ko\'rsatishda yuqori 丁寧語 ishlatiladi: ございます (あるning hurmatli shakli). あります — oddiy hurmatli shakl, lekin xizmat uchun ございます yaxshiroq. いらっしゃる — faqat odamlar uchun.'
+  },
+  {
+    id:8, keigoType:'kenjougo',
+    context_ru:'Вы — секретарь. Клиент на ресепшене. Вы говорите клиенту, что СПРОСИТЕ у директора (из вашей компании).',
+    context_uz:'Siz — kotibsiz. Mijoz qabulxonada. Mijozga direktordan (o\'z kompaniyangizdan) SO\'RASHINGIZNI aytmoqdasiz.',
+    question_html:'<ruby>部長<rt>ぶちょう</rt></ruby>に＿＿。<ruby>少<rt>しょう</rt></ruby>々お<ruby>待<rt>ま</rt></ruby>ちください。',
+    options:[
+      {text_html:'お<ruby>聞<rt>き</rt></ruby>きになります', isCorrect:false},
+      {text_html:'<ruby>伺<rt>うかが</rt></ruby>います', isCorrect:true},
+      {text_html:'<ruby>聞<rt>き</rt></ruby>かれます', isCorrect:false},
+      {text_html:'ご<ruby>質問<rt>しつもん</rt></ruby>になります', isCorrect:false}
+    ],
+    explanation_ru:'Действие совершаете ВЫ (спрашиваете), а говорите с клиентом (внешняя группа «Сото»). Нужна 謙譲語: 伺う → 伺います. Даже несмотря на то что вы спрашиваете у директора, ваш директор в данном контексте — часть вашей группы «Ути», поэтому его не возвышаем перед клиентом.',
+    explanation_uz:'Harakatni SIZ qilayapsiz (so\'rayapsiz), mijoz (tashqi «Soto» guruhi) bilan gaplashyapsiz. 謙譲語 kerak: 伺う → 伺います. Direktordan so\'rasangiz ham, bu kontekstda direktor sizning «Uchi» guruhingiz a\'zosi, shuning uchun uni mijoz oldida yuksaklashtirmaymiz.'
+  },
+  {
+    id:9, keigoType:'teineigo',
+    context_ru:'Вы — продавец. Клиент спрашивает, есть ли товар в наличии. Вы отвечаете вежливо, что товар ЕСТЬ.',
+    context_uz:'Siz — sotuvchi. Mijoz tovar borligini so\'rayapti. Siz hurmat bilan tovar BORLIGINI javob beryapsiz.',
+    question_html:'はい、そちらの<ruby>商品<rt>しょうひん</rt></ruby>は＿＿。',
+    options:[
+      {text_html:'ございます', isCorrect:true},
+      {text_html:'いらっしゃいます', isCorrect:false},
+      {text_html:'おります', isCorrect:false},
+      {text_html:'あります', isCorrect:false}
+    ],
+    explanation_ru:'Речь о наличии товара (неодушевлённый предмет). В вежливом обслуживании клиента используется высокая 丁寧語: ございます (вежливая форма ある). Форма いらっしゃる используется только для людей. おります — 謙譲語 от いる. あります — просто вежливая форма, но для обслуживания клиента предпочтительнее ございます.',
+    explanation_uz:'Gap tovar mavjudligi haqida (jonsiz narsa). Mijozga xizmat ko\'rsatishda yuqori 丁寧語 ishlatiladi: ございます (あるning hurmatli shakli). いらっしゃる faqat odamlar uchun ishlatiladi. おります — いるning 謙譲語 shakli. あります — oddiygina hurmatli shakl, lekin mijozga xizmatda ございます afzalroq.'
+  },
+  {
+    id:10, keigoType:'sonkeigo',
+    context_ru:'Вы спрашиваете у директора другой компании, ЗНАЕТ ли ОН вашего коллегу Танаку.',
+    context_uz:'Siz boshqa kompaniya direktoridan hamkasbingiz Tanakani BILISH-BILMASLIGINI so\'rayapsiz.',
+    question_html:'<ruby>田中<rt>たなか</rt></ruby>のことを＿＿か。',
+    options:[
+      {text_html:'ご<ruby>存<rt>ぞん</rt></ruby>じです', isCorrect:true},
+      {text_html:'<ruby>存<rt>ぞん</rt></ruby>じ<ruby>上<rt>あ</rt></ruby>げます', isCorrect:false},
+      {text_html:'<ruby>知<rt>し</rt></ruby>っていらっしゃいます', isCorrect:false},
+      {text_html:'お<ruby>知<rt>し</rt></ruby>りになります', isCorrect:false}
+    ],
+    explanation_ru:'Знает — директор другой компании (内→外). Нужна 尊敬語: ご存じ — это особая уважительная форма от 知る. Форма 存じ上げる — это 謙譲語 (когда ВЫ знаете). 知っていらっしゃる — грамматически избыточно. お知りになる — некорректная форма.',
+    explanation_uz:'Biladigan shaxs — boshqa kompaniya direktori (内→外). 尊敬語 kerak: ご存じ — bu 知るning maxsus hurmatli shakli. 存じ上げる shakli — 謙譲語 (SIZ bilganingizda). 知っていらっしゃる — grammatik jihatdan ortiqcha. お知りになる — noto\'g\'ri shakl.'
+  },
+  {
+    id:11, keigoType:'kenjougo',
+    context_ru:'Вы по телефону говорите клиенту, что ваш начальник (部長) сейчас ОТСУТСТВУЕТ в офисе. Начальник — ваша группа «Ути».',
+    context_uz:'Siz telefonda mijozga rahbaringiz (部長) hozir ofisda YO\'QLIGINI aytmoqdasiz. Rahbar — sizning «Uchi» guruhingiz.',
+    question_html:'<ruby>申<rt>もう</rt></ruby>し<ruby>訳<rt>わけ</rt></ruby>ございません。<ruby>部長<rt>ぶちょう</rt></ruby>は<ruby>今<rt>いま</rt></ruby>＿＿。',
+    options:[
+      {text_html:'いらっしゃいません', isCorrect:false},
+      {text_html:'おりません', isCorrect:true},
+      {text_html:'いません', isCorrect:false},
+      {text_html:'お<ruby>出<rt>で</rt></ruby>かけになっています', isCorrect:false}
+    ],
+    explanation_ru:'Хотя вы говорите о начальнике, адресат — клиент (внешняя группа). По правилу «Ути/Сото» действия вашего начальника перед клиентом принижаются: 謙譲語 → おる → おりません. Форма いらっしゃる — 尊敬語, её нельзя использовать о «своих» при общении с «чужими».',
+    explanation_uz:'Rahbar haqida gapirsangiz ham, murojaat qiluvchi — mijoz (tashqi guruh). «Uchi/Soto» qoidasiga ko\'ra rahbaringiz harakatlari mijoz oldida pastga tushuriladi: 謙譲語 → おる → おりません. いらっしゃる — 尊敬語, «o\'zlar» haqida «begonalar» bilan gaplashganda ishlatib bo\'lmaydi.'
+  },
+  {
+    id:12, keigoType:'sonkeigo',
+    context_ru:'Вы предлагаете старшему коллеге (先輩) СЕСТЬ на стул.',
+    context_uz:'Siz katta hamkasbingizga (先輩) stulga O\'TIRISHNI taklif qilyapsiz.',
+    question_html:'どうぞ、こちらに＿＿ください。',
+    options:[
+      {text_html:'お<ruby>掛<rt>か</rt></ruby>けになって', isCorrect:true},
+      {text_html:'お<ruby>座<rt>すわ</rt></ruby>りになって', isCorrect:false},
+      {text_html:'<ruby>掛<rt>か</rt></ruby>けられて', isCorrect:false},
+      {text_html:'お<ruby>掛<rt>か</rt></ruby>けして', isCorrect:false}
+    ],
+    explanation_ru:'Садится — старший коллега (не вы). Нужна 尊敬語: お掛けになる (от 掛ける). Форма お座りになる звучит грубовато (座る ассоциируется с командой собаке). お掛けして — 謙譲語 (о себе). 掛けられる — пассивная форма, менее вежливая.',
+    explanation_uz:'O\'tiradigan — katta hamkasb (siz emas). 尊敬語 kerak: お掛けになる (掛けるdan). お座りになる qo\'pol eshitiladi (座る itga buyruq bilan bog\'lanadi). お掛けして — 謙譲語 (o\'zi haqida). 掛けられる — passiv shakl, kamroq hurmatli.'
+  },
+  {
+    id:13, keigoType:'kenjougo',
+    context_ru:'Вы отвечаете на звонок в офисе: «Это компания Ямада. Я — Сато. Чем могу ПОМОЧЬ?»',
+    context_uz:'Siz ofisda telefonga javob beryapsiz: «Bu Yamada kompaniyasi. Men — Sato. Nima bilan YORDAM bera olaman?»',
+    question_html:'ヤマダ<ruby>商事<rt>しょうじ</rt></ruby>の<ruby>佐藤<rt>さとう</rt></ruby>でございます。ご<ruby>用件<rt>ようけん</rt></ruby>を＿＿。',
+    options:[
+      {text_html:'お<ruby>聞<rt>き</rt></ruby>きになります', isCorrect:false},
+      {text_html:'<ruby>伺<rt>うかが</rt></ruby>います', isCorrect:true},
+      {text_html:'<ruby>聞<rt>き</rt></ruby>かれます', isCorrect:false},
+      {text_html:'お<ruby>聞<rt>き</rt></ruby>きになられます', isCorrect:false}
+    ],
+    explanation_ru:'Слушаете — ВЫ, а звонящий — клиент (内→外). Нужна 謙譲語: 伺う → 伺います. Форма お聞きになる — 尊敬語 (для действий собеседника). お聞きになられる — ошибка двойного кэйго (二重敬語).',
+    explanation_uz:'Tinglaydigan — SIZ, qo\'ng\'iroq qiluvchi — mijoz (内→外). 謙譲語 kerak: 伺う → 伺います. お聞きになる — 尊敬語 (suhbatdosh harakatlari uchun). お聞きになられる — ikkilangan keygo (二重敬語) xatosi.'
+  },
+  {
+    id:14, keigoType:'sonkeigo',
+    context_ru:'Вы спрашиваете у начальника, ЧТО ОН БУДЕТ ДЕЛАТЬ в выходные.',
+    context_uz:'Siz rahbaringizdan dam olish kunlari NIMA QILISHINI so\'rayapsiz.',
+    question_html:'<ruby>週末<rt>しゅうまつ</rt></ruby>は<ruby>何<rt>なに</rt></ruby>を＿＿か。',
+    options:[
+      {text_html:'なさいます', isCorrect:true},
+      {text_html:'<ruby>致<rt>いた</rt></ruby>します', isCorrect:false},
+      {text_html:'されます', isCorrect:false},
+      {text_html:'お<ruby>致<rt>いた</rt></ruby>しになります', isCorrect:false}
+    ],
+    explanation_ru:'Делать будет начальник (не вы). Нужна 尊敬語: なさる → なさいます (особая уважительная форма する). Форма 致す — это 謙譲語 (о себе). される — возможный пассив-尊敬語, но なさる предпочтительнее. お致しになる — бессмысленная конструкция.',
+    explanation_uz:'Qiladigan — rahbar (siz emas). 尊敬語 kerak: なさる → なさいます (するning maxsus hurmatli shakli). 致す — 謙譲語 (o\'zi haqida). される — mumkin passiv-尊敬語, lekin なさる afzalroq. お致しになる — ma\'nosiz konstruktsiya.'
+  },
+  {
+    id:15, keigoType:'kenjougo',
+    context_ru:'Вы — сотрудник отеля. Говорите клиенту, что ВЫ ПОНЕСЁТЕ его багаж.',
+    context_uz:'Siz — mehmonxona xodimi. Mijozga yukini O\'ZINGIZ OLIB BORISHINGIZNI aytmoqdasiz.',
+    question_html:'お<ruby>荷物<rt>にもつ</rt></ruby>をお＿＿します。',
+    options:[
+      {text_html:'<ruby>持<rt>も</rt></ruby>ちになり', isCorrect:false},
+      {text_html:'<ruby>持<rt>も</rt></ruby>ち', isCorrect:true},
+      {text_html:'<ruby>持<rt>も</rt></ruby>たれ', isCorrect:false},
+      {text_html:'<ruby>持<rt>も</rt></ruby>ちになられ', isCorrect:false}
+    ],
+    explanation_ru:'Несёте — ВЫ, говорите клиенту. Конструкция 謙譲語: お + основа + する → お持ちする → お持ちします. Форма お持ちになる — это 尊敬語 (для действий клиента). お持ちになられる — двойное кэйго.',
+    explanation_uz:'Olib boradigan — SIZ, mijozga gapiryapsiz. 謙譲語 konstruktsiyasi: お + asos + する → お持ちする → お持ちします. お持ちになる shakli — 尊敬語 (mijoz harakatlari uchun). お持ちになられる — ikkilangan keygo.'
+  },
+  {
+    id:16, keigoType:'teineigo',
+    context_ru:'Вы — сотрудник магазина. Вежливо говорите клиенту, что туалет НАХОДИТСЯ на втором этаже.',
+    context_uz:'Siz — do\'kon xodimi. Mijozga hojatxona ikkinchi qavatda JOYLASHGANINI hurmat bilan aytmoqdasiz.',
+    question_html:'お<ruby>手洗<rt>てあら</rt></ruby>いは<ruby>二<rt>に</rt></ruby><ruby>階<rt>かい</rt></ruby>に＿＿。',
+    options:[
+      {text_html:'ございます', isCorrect:true},
+      {text_html:'いらっしゃいます', isCorrect:false},
+      {text_html:'おります', isCorrect:false},
+      {text_html:'おあります', isCorrect:false}
+    ],
+    explanation_ru:'Речь о местонахождении предмета (туалет). Используется высокая 丁寧語: ございます. Форма いらっしゃる — только для людей. おる — 謙譲語 от いる (тоже для людей). おある — не существует в японском.',
+    explanation_uz:'Gap jonsiz narsa joylashuvi haqida (hojatxona). Yuqori 丁寧語 ishlatiladi: ございます. いらっしゃる — faqat odamlar uchun. おる — いるning 謙譲語 shakli (ham odamlar uchun). おある — yapon tilida mavjud emas.'
+  },
+  {
+    id:17, keigoType:'kenjougo',
+    context_ru:'Вы звоните клиенту. Говорите, что ваша компания ОТПРАВИТ подтверждение по email. Используйте конструкцию ご...いたす.',
+    context_uz:'Siz mijozga qo\'ng\'iroq qilyapsiz. Kompaniyangiz emailda tasdiqlash YUBORISHINI aytmoqdasiz. ご...いたす konstruktsiyasini ishlating.',
+    question_html:'メールで<ruby>確認<rt>かくにん</rt></ruby>をご＿＿いたします。',
+    options:[
+      {text_html:'<ruby>連絡<rt>れんらく</rt></ruby>', isCorrect:true},
+      {text_html:'<ruby>覧<rt>らん</rt></ruby>になり', isCorrect:false},
+      {text_html:'<ruby>確認<rt>かくにん</rt></ruby>になり', isCorrect:false},
+      {text_html:'お<ruby>知<rt>し</rt></ruby>らせ', isCorrect:false}
+    ],
+    explanation_ru:'Действие совершаете ВЫ (ваша компания), адресат — клиент. Конструкция 謙譲語: ご + канго-существительное + いたす → ご連絡いたします. Формы с になる — это 尊敬語. お知らせ с префиксом お не может сочетаться с ご...いたす (смешение префиксов).',
+    explanation_uz:'Harakatni SIZ (kompaniyangiz) qilayapsiz, murojaat — mijozga. 謙譲語 konstruktsiyasi: ご + kango-ot + いたす → ご連絡いたします. になる bilan shakllar — 尊敬語. お知らせ da お prefiksi ご...いたす bilan aralashtirish mumkin emas.'
+  },
+  {
+    id:18, keigoType:'sonkeigo',
+    context_ru:'Вы спрашиваете у клиента компании, ЧИТАЛ ли ОН ваш отчёт (レポート). Используйте конструкцию お...になる.',
+    context_uz:'Siz kompaniya mijozidan hisobotingizni (レポート) O\'QIGANMI, deb so\'rayapsiz. お...になる konstruktsiyasini ishlating.',
+    question_html:'レポートはもうお＿＿になりましたか。',
+    options:[
+      {text_html:'<ruby>読<rt>よ</rt></ruby>み', isCorrect:true},
+      {text_html:'<ruby>読<rt>よ</rt></ruby>みし', isCorrect:false},
+      {text_html:'<ruby>読<rt>よ</rt></ruby>まれ', isCorrect:false},
+      {text_html:'<ruby>読<rt>よ</rt></ruby>みになり', isCorrect:false}
+    ],
+    explanation_ru:'Читает — клиент (не вы). Конструкция 尊敬語: お + основа глагола (ます形 без ます) + になる → お読みになる. Основа от 読む → 読み. Форма 読みし — не существует. 読まれ — пассивная основа, но она не вписывается в конструкцию お...になる.',
+    explanation_uz:'O\'qiydigan — mijoz (siz emas). 尊敬語 konstruktsiyasi: お + fe\'l asosi (ます shakli ます siz) + になる → お読みになる. 読む asosi → 読み. 読みし shakli — mavjud emas. 読まれ — passiv asos, lekin お...になる konstruktsiyasiga mos kelmaydi.'
+  },
+  {
+    id:19, keigoType:'kenjougo',
+    context_ru:'Клиент в вашем магазине попросил показать товар. Вы говорите: «Сейчас ПОКАЖУ». Используйте конструкцию お...する.',
+    context_uz:'Do\'koningizdagi mijoz tovarni ko\'rsatishni so\'radi. Siz: «Hozir KO\'RSATAMAN» deyapsiz. お...する konstruktsiyasini ishlating.',
+    question_html:'はい、<ruby>今<rt>いま</rt></ruby>すぐお＿＿します。',
+    options:[
+      {text_html:'<ruby>見<rt>み</rt></ruby>せになり', isCorrect:false},
+      {text_html:'<ruby>見<rt>み</rt></ruby>せ', isCorrect:true},
+      {text_html:'<ruby>見<rt>み</rt></ruby>せられ', isCorrect:false},
+      {text_html:'ご<ruby>覧<rt>らん</rt></ruby>になり', isCorrect:false}
+    ],
+    explanation_ru:'Показываете — ВЫ, клиенту. Конструкция 謙譲語: お + основа + する → お見せする → お見せします. Основа от 見せる → 見せ. Форма お見せになる — 尊敬語. ご覧になる — 尊敬語 от 見る, а не от 見せる.',
+    explanation_uz:'Ko\'rsatadigan — SIZ, mijozga. 謙譲語 konstruktsiyasi: お + asos + する → お見せする → お見せします. 見せる asosi → 見せ. お見せになる shakli — 尊敬語. ご覧になる — 見るning 尊敬語 shakli, 見せるniki emas.'
+  },
+  {
+    id:20, keigoType:'teineigo',
+    context_ru:'Вы — администратор. Клиент поблагодарил вас за помощь. Вы отвечаете предельно вежливо: «Спасибо за тёплые слова».',
+    context_uz:'Siz — administrator. Mijoz yordamingiz uchun minnatdorchilik bildirdi. Siz juda hurmat bilan javob beryapsiz: «Iliq so\'zlaringiz uchun rahmat».',
+    question_html:'いいえ、とんでもないことで＿＿。',
+    options:[
+      {text_html:'ございます', isCorrect:true},
+      {text_html:'いらっしゃいます', isCorrect:false},
+      {text_html:'<ruby>申<rt>もう</rt></ruby>します', isCorrect:false},
+      {text_html:'あります', isCorrect:false}
+    ],
+    explanation_ru:'Это стандартная формула вежливости. ございます — высокая форма 丁寧語 от ある, используемая в вежливых клише обслуживания. いらっしゃる — для людей. 申す — 謙譲語 от 言う, здесь не подходит по смыслу. あります — недостаточно вежливо для сферы обслуживания.',
+    explanation_uz:'Bu standart hurmat formulasi. ございます — あるning yuqori 丁寧語 shakli, xizmat ko\'rsatish klishelerida ishlatiladi. いらっしゃる — faqat odamlar uchun. 申す — 言うning 謙譲語 shakli, bu yerda ma\'noga mos kelmaydi. あります — xizmat ko\'rsatish sohasi uchun yetarlicha hurmatli emas.'
+  },
+  {
+    id:21, keigoType:'sonkeigo',
+    context_ru:'Вы на выставке. Спрашиваете у клиента, СМОТРЕЛ ли ОН уже каталог новой продукции.',
+    context_uz:'Siz ko\'rgazmadasiz. Mijozdan yangi mahsulot katalogini allaqachon KO\'RGAN-KO\'RMAGANINI so\'rayapsiz.',
+    question_html:'<ruby>新<rt>あたら</rt></ruby>しいカタログはもう＿＿か。',
+    options:[
+      {text_html:'ご<ruby>覧<rt>らん</rt></ruby>になりました', isCorrect:true},
+      {text_html:'<ruby>拝見<rt>はいけん</rt></ruby>しました', isCorrect:false},
+      {text_html:'<ruby>見<rt>み</rt></ruby>ました', isCorrect:false},
+      {text_html:'お<ruby>見<rt>み</rt></ruby>せしました', isCorrect:false}
+    ],
+    explanation_ru:'Смотрел клиент (не вы), значит нужна 尊敬語: ご覧になる → ご覧になりました. 拝見する — 謙譲語, когда смотрите вы. 見ました — просто вежливая форма, а お見せしました значит «показал», это другой глагол.',
+    explanation_uz:'Ko\'rgan shaxs — mijoz (siz emas), shuning uchun 尊敬語 kerak: ご覧になる → ご覧になりました. 拝見する — siz ko\'rganingizda ishlatiladigan 謙譲語. 見ました — oddiy hurmatli shakl, お見せしました esa “ko\'rsatdim” degani bo\'lib, boshqa fe\'l.'
+  },
+  {
+    id:22, keigoType:'kenjougo',
+    context_ru:'Вы — офис-менеджер. Встречаете клиента в холле и говорите, что ПРОВОДИТЕ его в переговорную.',
+    context_uz:'Siz — ofis menejerisiz. Mijozni foyeda kutib olib, uni muzokara xonasiga BOSHLAB BORISHINGIZNI aytyapsiz.',
+    question_html:'それでは、<ruby>会議室<rt>かいぎしつ</rt></ruby>までご＿＿いたします。',
+    options:[
+      {text_html:'<ruby>案内<rt>あんない</rt></ruby>', isCorrect:true},
+      {text_html:'<ruby>案内<rt>あんない</rt></ruby>になり', isCorrect:false},
+      {text_html:'お<ruby>案内<rt>あんない</rt></ruby>し', isCorrect:false},
+      {text_html:'<ruby>案内<rt>あんない</rt></ruby>され', isCorrect:false}
+    ],
+    explanation_ru:'Провожаете ВЫ, адресат — клиент. Нужна 謙譲語-конструкция ご + 漢語 + いたす: ご案内いたします. ご案内になります — 尊敬語. お案内し смешивает префикс お с 漢語 案内; нормативно здесь ご案内. 案内される — не скромная форма.',
+    explanation_uz:'Boshlab boradigan — SIZ, murojaat esa mijozga. 謙譲語 konstruktsiyasi ご + 漢語 + いたす: ご案内いたします. ご案内になります — 尊敬語. お案内し shakli お prefiksini 漢語 bo\'lgan 案内 bilan aralashtiradi; bu yerda normativ shakl ご案内. 案内される — kamtarona shakl emas.'
+  },
+  {
+    id:23, keigoType:'teineigo',
+    context_ru:'Вы — официант. Вежливо подаёте гостю меню и говорите: «Это наше сезонное меню».',
+    context_uz:'Siz — ofitsiant. Mehmonga menyuni uzatib, hurmat bilan: «Bu bizning mavsumiy menyumiz» deyapsiz.',
+    question_html:'こちらが<ruby>季節<rt>きせつ</rt></ruby>のメニュー＿＿。',
+    options:[
+      {text_html:'でございます', isCorrect:true},
+      {text_html:'でいらっしゃいます', isCorrect:false},
+      {text_html:'でおります', isCorrect:false},
+      {text_html:'であります', isCorrect:false}
+    ],
+    explanation_ru:'Это описание предмета в обслуживании клиента, поэтому естественна высокая 丁寧語-связка: でございます. でいらっしゃいます употребляется о людях. でおります неверно по смыслу, а であります слишком канцелярски для живого сервиса.',
+    explanation_uz:'Bu mijozga xizmat ko\'rsatishdagi predmet tavsifi, shuning uchun yuqori 丁寧語 bog\'lovchisi でございます tabiiy. でいらっしゃいます odamlarga nisbatan ishlatiladi. でおります ma\'noga mos emas, であります esa jonli servis nutqi uchun haddan tashqari kanselyar uslubda.'
+  },
+  {
+    id:24, keigoType:'sonkeigo',
+    context_ru:'Вы уточняете у начальника, ВЕРНЁТСЯ ли ОН в офис после обеда.',
+    context_uz:'Siz rahbaringizdan tushlikdan keyin ofisga QAYTISH-QAYTMASLIGINI aniqlashtiryapsiz.',
+    question_html:'お<ruby>昼<rt>ひる</rt></ruby>の<ruby>後<rt>あと</rt></ruby>、オフィスに＿＿か。',
+    options:[
+      {text_html:'お<ruby>戻<rt>もど</rt></ruby>りになります', isCorrect:true},
+      {text_html:'お<ruby>戻<rt>もど</rt></ruby>りいたします', isCorrect:false},
+      {text_html:'<ruby>戻<rt>もど</rt></ruby>ります', isCorrect:false},
+      {text_html:'お<ruby>戻<rt>もど</rt></ruby>りになられます', isCorrect:false}
+    ],
+    explanation_ru:'Возвращается начальник, значит нужна 尊敬語: お戻りになる. お戻りいたす — скромная форма о собственных действиях. 戻ります просто вежливо, но не возвышает собеседника. お戻りになられます — ошибка двойного кэйго.',
+    explanation_uz:'Qaytadigan shaxs — rahbar, demak 尊敬語 kerak: お戻りになる. お戻りいたす — o\'z harakati haqida ishlatiladigan kamtarona shakl. 戻ります oddiy hurmatli shakl, lekin suhbatdoshni yuksaltirmaydi. お戻りになられます — ikkilangan keygo xatosi.'
+  },
+  {
+    id:25, keigoType:'kenjougo',
+    context_ru:'На встрече клиент протягивает вам визитку. Вы вежливо говорите, что ПРИМЕТЕ её.',
+    context_uz:'Uchrashuvda mijoz sizga vizitkasini uzatyapti. Siz uni hurmat bilan QABUL QILISHINGIZNI aytyapsiz.',
+    question_html:'<ruby>名刺<rt>めいし</rt></ruby>を＿＿。',
+    options:[
+      {text_html:'<ruby>頂戴<rt>ちょうだい</rt></ruby>します', isCorrect:true},
+      {text_html:'<ruby>召<rt>め</rt></ruby>し<ruby>上<rt>あ</rt></ruby>がります', isCorrect:false},
+      {text_html:'もらいます', isCorrect:false},
+      {text_html:'お<ruby>受<rt>う</rt></ruby>けになります', isCorrect:false}
+    ],
+    explanation_ru:'Принимаете визитку ВЫ от клиента, поэтому нужна 謙譲語: 頂戴します. もらいます — нейтрально и слишком просто для деловой ситуации. 召し上がる относится к еде/питью. お受けになる — 尊敬語, то есть о действии клиента, а не вашем.',
+    explanation_uz:'Vizitkani mijozdan qabul qiladigan — SIZ, shuning uchun 謙譲語 kerak: 頂戴します. もらいます — neytral va ishbilarmon vaziyat uchun juda sodda. 召し上がる yeyish/ichishga nisbatan ishlatiladi. お受けになる — 尊敬語, ya\'ni mijozning harakati haqida, sizniki emas.'
+  },
+  {
+    id:26, keigoType:'teineigo',
+    context_ru:'Вы — продавец. Уточняете у покупателя, что подарочная упаковка не нужна.',
+    context_uz:'Siz — sotuvchisiz. Xaridordan sovg\'a qadog\'i kerak emasligini hurmat bilan aniqlashtiryapsiz.',
+    question_html:'ギフト<ruby>包装<rt>ほうそう</rt></ruby>はなしで＿＿。',
+    options:[
+      {text_html:'よろしいでしょうか', isCorrect:true},
+      {text_html:'ございますか', isCorrect:false},
+      {text_html:'なさいますか', isCorrect:false},
+      {text_html:'いらっしゃいますか', isCorrect:false}
+    ],
+    explanation_ru:'Здесь нужна вежливая формула подтверждения: よろしいでしょうか. ございますか спрашивает о наличии, а не о допустимости. なさいますか и いらっしゃいますか относятся к действиям или состоянию человека, поэтому по смыслу не подходят.',
+    explanation_uz:'Bu yerda hurmatli tasdiqlash formulasi kerak: よろしいでしょうか. ございますか mavjudlikni so\'raydi, moslikni emas. なさいますか va いらっしゃいますか esa odamning harakati yoki holatiga tegishli bo\'lgani uchun ma\'noga mos kelmaydi.'
+  }
+];
+
+function shuffleArray(arr) {
+  const shuffled = [...arr];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  return shuffled;
+}
+
+function buildQuestionSet() {
+  return shuffleArray(
+    questions.map(question => {
+      const options = question.options.map(option => ({ ...option }));
+      const correctAnswers = options.filter(option => option.isCorrect);
+
+      if (correctAnswers.length !== 1) {
+        throw new Error(`Question ${question.id} must have exactly one correct answer.`);
+      }
+
+      return {
+        ...question,
+        options: shuffleArray(options)
+      };
+    })
+  );
+}
+
+function spawnConfetti() {
+  const container = document.createElement('div');
+  container.className = 'confetti-container';
+  document.body.appendChild(container);
+  const colors = ['#8b4513','#2d6a4f','#5b4fc7','#b7791f','#e76f51','#2a9d8f'];
+  for (let i = 0; i < 60; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.style.left = Math.random() * 100 + '%';
+    c.style.background = colors[Math.floor(Math.random() * colors.length)];
+    c.style.animationDelay = Math.random() * 1.5 + 's';
+    c.style.animationDuration = (2 + Math.random() * 2) + 's';
+    c.style.width = (5 + Math.random() * 6) + 'px';
+    c.style.height = (5 + Math.random() * 6) + 'px';
+    c.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+    container.appendChild(c);
+  }
+  setTimeout(() => container.remove(), 4000);
+}
+
+function setLang(lang) {
+  state.lang = lang;
+  document.documentElement.lang = lang;
+  document.body.dataset.uiLang = lang;
+  document.querySelectorAll('.lang-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.lang === lang);
+  });
+  document.getElementById('langSlider').className = 'lang-slider' + (lang === 'uz' ? ' uz' : '');
+  applyI18n();
+  if (state.currentScreen === 'practice' && !state.finished) renderQuestion();
+  if (state.currentScreen === 'analytics' && state.finished) renderAnalytics();
+}
+
+function applyI18n() {
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.dataset.i18n;
+    if (i18n[key] && i18n[key][state.lang]) {
+      el.innerHTML = i18n[key][state.lang];
+    }
+  });
+}
+
+window.addEventListener('scroll', () => {
+  document.getElementById('mainHeader').classList.toggle('scrolled', window.scrollY > 10);
+}, {passive: true});
+
+function showScreen(screenName) {
+  state.currentScreen = screenName;
+  document.body.dataset.screen = screenName;
+  document.querySelectorAll('.screen').forEach(s => {
+    s.classList.remove('active');
+    s.style.animation = 'none';
+  });
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  const screen = document.getElementById('screen-' + screenName);
+  // Restart the entry animation when a tab is shown again.
+  screen.offsetHeight;
+  screen.classList.add('active');
+  document.querySelector(`.nav-btn[data-screen="${screenName}"]`).classList.add('active');
+  window.scrollTo({top:0, behavior:'smooth'});
+
+  if (screenName === 'practice' && !state.finished) {
+    if (state.questions.length === 0) startPractice();
+    else renderQuestion();
+  }
+  if (screenName === 'analytics') renderAnalytics();
+}
+
+function startPractice() {
+  state.questions = buildQuestionSet();
+  state.currentQ = 0;
+  state.answers = [];
+  state.finished = false;
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const question = state.questions[state.currentQ];
+  const totalQuestions = state.questions.length;
+  const lang = state.lang;
+  const area = document.getElementById('questionArea');
+  const counter = document.getElementById('questionCounter');
+  const bar = document.getElementById('progressBar');
+  const selectedIndex = state.answers[state.currentQ];
+  const hasAnswered = selectedIndex !== undefined;
+  const selectedOption = hasAnswered ? question.options[selectedIndex] : null;
+  const contextText = lang === 'ru' ? question.context_ru : question.context_uz;
+
+  counter.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span class="counter-copy">${i18n.question[lang]} ${state.currentQ + 1} ${i18n.qOf[lang]} ${totalQuestions}</span><span class="badge ${question.keigoType} question-badge">${keigoMeta[question.keigoType]?.badge || ''}</span>`;
+  bar.style.width = (state.currentQ / totalQuestions * 100) + '%';
+
+  const optionsHtml = question.options.map((option, index) => {
+    let className = 'option-btn';
+    let icon = '';
+
+    if (hasAnswered) {
+      className += ' disabled';
+
+      if (option.isCorrect) {
+        className += ' correct';
+        icon = '<svg class="option-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+      } else if (index === selectedIndex) {
+        className += ' wrong just-selected';
+        icon = '<svg class="option-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+      }
+    }
+
+    return `<button class="${className}" ${hasAnswered ? 'disabled' : ''} onclick="selectOption(${index})"><span class="letter">${optionKeys[index]}</span><span class="option-text">${option.text_html}</span>${icon}<span class="kbd">${optionKeys[index]}</span></button>`;
+  }).join('');
+
+  let explanationHtml = '';
+  if (selectedOption) {
+    const isCorrect = selectedOption.isCorrect;
+    const expClass = isCorrect ? 'correct-exp' : 'wrong-exp';
+    const expTitle = isCorrect ? i18n.correct[lang] : i18n.wrong[lang];
+    const expText = lang === 'ru' ? question.explanation_ru : question.explanation_uz;
+    const iconSvg = isCorrect
+      ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>'
+      : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>';
+    explanationHtml = `<div class="explanation show ${expClass}"><div class="explanation-title">${iconSvg} ${expTitle}</div>${expText}</div>`;
+  }
+
+  const isLastQuestion = state.currentQ >= totalQuestions - 1;
+  const nextLabel = isLastQuestion ? i18n.seeResults[lang] : i18n.nextQ[lang];
+  const nextIcon = isLastQuestion
+    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m18.7 8-5.1 5.2-2.8-2.7L7 14.3"/></svg>'
+    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>';
+
+  area.innerHTML = `
+    <div class="context-box">
+      <div class="context-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+      <div><div class="context-label">${i18n.situation[lang]}</div><div class="context-text">${contextText}</div></div>
+    </div>
+    <div class="question-text">${question.question_html}</div>
+    <div class="options">${optionsHtml}</div>
+    ${explanationHtml}
+    <button class="next-btn ${hasAnswered ? 'show' : ''}" onclick="nextQuestion()">${nextIcon} ${nextLabel}<span class="kbd-hint">${i18n.enterHint[lang]} ↵</span></button>
+  `;
+}
+
+function selectOption(idx) {
+  if (state.answers[state.currentQ] !== undefined) return;
+  state.answers[state.currentQ] = idx;
+  renderQuestion();
+}
+
+function nextQuestion() {
+  const total = state.questions.length;
+  if (state.currentQ >= total - 1) {
+    state.finished = true;
+    document.getElementById('progressBar').style.width = '100%';
+    showScreen('analytics');
+  } else {
+    state.currentQ++;
+    renderQuestion();
+  }
+}
+
+document.addEventListener('keydown', (e) => {
+  if (state.currentScreen !== 'practice' || state.finished) return;
+  if (state.questions.length === 0) return;
+
+  const key = e.key.toLowerCase();
+  const selectedIndex = state.answers[state.currentQ];
+
+  if (selectedIndex === undefined) {
+    if (choiceKeyMap[key] !== undefined) {
+      e.preventDefault();
+      selectOption(choiceKeyMap[key]);
+    }
+  }
+
+  if (selectedIndex !== undefined && (key === 'enter' || key === ' ')) {
+    e.preventDefault();
+    nextQuestion();
+  }
+});
+
+function renderAnalytics() {
+  const lang = state.lang;
+  const total = state.questions.length;
+  const container = document.getElementById('analyticsContent');
+
+  if (!state.finished || state.answers.length === 0) {
+    container.innerHTML = `<p style="text-align:center;color:var(--text-muted);padding:40px 0">${lang === 'ru' ? 'Сначала пройдите практику.' : 'Avval mashqni bajaring.'}</p>`;
+    return;
+  }
+
+  let correctCount = 0;
+  const statsByType = { sonkeigo: { total: 0, correct: 0 }, kenjougo: { total: 0, correct: 0 }, teineigo: { total: 0, correct: 0 } };
+  const wrongAnswers = [];
+
+  state.questions.forEach((question, index) => {
+    const selectedIndex = state.answers[index];
+    const isCorrect = selectedIndex !== undefined && question.options[selectedIndex].isCorrect;
+
+    if (isCorrect) correctCount++;
+    else wrongAnswers.push({ question, selectedIndex });
+
+    statsByType[question.keigoType].total++;
+    if (isCorrect) statsByType[question.keigoType].correct++;
+  });
+
+  const pct = Math.round((correctCount / total) * 100);
+  const circumference = 2 * Math.PI * 68;
+  const offset = circumference - (pct / 100) * circumference;
+  const scoreColor = pct >= 80 ? 'var(--success)' : pct >= 50 ? 'var(--accent)' : 'var(--error)';
+
+  let scoreMsg = '';
+  if (pct >= 90) { scoreMsg = i18n.scoreExcellent[lang]; spawnConfetti(); }
+  else if (pct >= 70) scoreMsg = i18n.scoreGood[lang];
+  else if (pct >= 50) scoreMsg = i18n.scoreOk[lang];
+  else scoreMsg = i18n.scoreLow[lang];
+
+  const catHtml = keigoTypes.map(type => {
+    const stats = statsByType[type];
+    const percent = stats.total > 0 ? Math.round((stats.correct / stats.total) * 100) : 0;
+    const meta = keigoMeta[type];
+
+    return `<div class="cat-row"><span class="cat-name"><span class="cat-dot" style="background:${meta.color}"></span>${meta.analyticsLabel[lang]}</span><div class="cat-bar-wrap"><div class="cat-bar" style="width:${percent}%;background:${meta.color}"></div></div><span class="cat-pct" style="color:${meta.color}">${percent}%</span></div>`;
+  }).join('');
+
+  let reviewHtml = '';
+  if (wrongAnswers.length === 0) {
+    reviewHtml = `<p style="text-align:center;color:var(--success);padding:16px 0;font-weight:600;font-size:0.95rem">${i18n.noErrors[lang]}</p>`;
+  } else {
+    reviewHtml = wrongAnswers.map(({ question, selectedIndex }) => {
+      const correctOption = question.options.find(option => option.isCorrect);
+      const answerText = selectedIndex === undefined ? '—' : question.options[selectedIndex].text_html;
+      const explanation = lang === 'ru' ? question.explanation_ru : question.explanation_uz;
+
+      return `<div class="review-item review-wrong">
+        <div class="review-q">${question.question_html}</div>
+        <div class="review-detail" style="color:var(--error)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg><span class="review-detail-text">${i18n.yourAnswer[lang]}: ${answerText}</span></div>
+        <div class="review-detail" style="color:var(--success)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span class="review-detail-text">${i18n.correctAnswer[lang]}: ${correctOption.text_html}</span></div>
+        <div class="review-note">${explanation}</div>
+      </div>`;
+    }).join('');
+  }
+
+  container.innerHTML = `
+    <div class="score-circle-wrap">
+      <div class="score-circle">
+        <svg width="170" height="170" viewBox="0 0 170 170">
+          <circle class="score-circle-bg" cx="85" cy="85" r="68"/>
+          <circle class="score-circle-fill" cx="85" cy="85" r="68" stroke="${scoreColor}" stroke-dasharray="${circumference}" stroke-dashoffset="${circumference}" id="scoreArc"/>
+        </svg>
+        <div class="score-label">
+          <span class="score-pct" id="scorePctLabel">0%</span>
+          <span class="score-sub">${correctCount} / ${total}</span>
+        </div>
+      </div>
+      <div class="score-msg" style="color:${scoreColor}">${scoreMsg}</div>
+    </div>
+    <div class="stat-grid">
+      <div class="stat-card">
+        <div class="stat-icon" style="background:var(--accent-bg);color:var(--accent)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>
+        <div class="stat-val">${total}</div>
+        <div class="stat-label">${i18n.totalQ[lang]}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:var(--success-bg);color:var(--success)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+        <div class="stat-val" style="color:var(--success)">${correctCount}</div>
+        <div class="stat-label">${i18n.correctCount[lang]}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background:var(--error-bg);color:var(--error)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></div>
+        <div class="stat-val" style="color:var(--error)">${total - correctCount}</div>
+        <div class="stat-label">${i18n.wrongCount[lang]}</div>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-header"><h2><span class="section-icon neutral"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m18.7 8-5.1 5.2-2.8-2.7L7 14.3"/></svg></span>${i18n.catBreakdown[lang]}</h2></div>
+      <div class="cat-breakdown">${catHtml}</div>
+    </div>
+    <div class="section">
+      <div class="section-header"><h2><span class="section-icon neutral" style="background:var(--error-bg);color:var(--error)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></span>${i18n.reviewTitle[lang]}</h2></div>
+      ${reviewHtml}
+    </div>
+    <button class="restart-btn" onclick="restartAll()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg> ${i18n.restart[lang]}</button>
+  `;
+
+  // Give the SVG a tick so the ring animates from zero instead of snapping.
+  requestAnimationFrame(() => {
+    setTimeout(() => {
+      const arc = document.getElementById('scoreArc');
+      const label = document.getElementById('scorePctLabel');
+      if (arc) arc.style.strokeDashoffset = offset;
+      let current = 0;
+      const step = pct / 30;
+      const timer = setInterval(() => {
+        current += step;
+        if (current >= pct) { current = pct; clearInterval(timer); }
+        if (label) label.textContent = Math.round(current) + '%';
+      }, 30);
+    }, 100);
+  });
+}
+
+function restartAll() {
+  state.finished = false;
+  state.questions = [];
+  state.answers = [];
+  state.currentQ = 0;
+  showScreen('practice');
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  document.body.dataset.screen = state.currentScreen;
+  setLang(state.lang);
+});
+</script>
+</body>
+</html>
